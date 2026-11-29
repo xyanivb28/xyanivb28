@@ -34,9 +34,6 @@ def log_data(path):
                 logged=datetime.date.today().strftime("%-d %b %Y"))
 
 
-RIDGE_CSS = "@keyframes ri{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.ri{animation:ri .7s cubic-bezier(.16,1,.3,1) both}"
-
-
 def readout(D, short=False):
     gap = 10 if short else 16
     return (f'<tspan class="l">TOTAL </tspan><tspan font-weight="600">{D["total"]:,}</tspan><tspan class="l" dx="{gap}">PEAK </tspan>'
@@ -48,7 +45,7 @@ def land(o, D, x, y, wc, hc, **kw):
     """The terrain, with NOW on it: today's own point, at the end of today's weekday line, tied to its label on the
     month axis by a dotted drop. Returns the x of any week along the front line, the axis's y, and NOW's x."""
     ink, yb, nx, ends = art.terrain(D["C"], wc, hc, stop=D["stop"], **kw)
-    o.append(f'<g class="ri">{dots(ink, x, y)}</g>')
+    o.append(dots(ink, x, y))  # no entrance motion: the chart must be there on the very first frame
     ex, ey = ends[D["today"]]
     mx, my, ay = x + ex + 4, y + ey, y + yb + 20
     if ay - 11 - (my + 6) > 4:
@@ -68,7 +65,7 @@ def monitor(path):
          T(RAIL, 42, readout(D), 11, 500, "m", None, .9)]
     wx, yb, now = land(o, D, RAIL, 52, W - RAIL - 12, 124, depth=44, skew=64, hs=74)
     o += [K(wx(i), yb + 20, m) for i, m in D["months"] if wx(i) + 30 < now - 30]
-    return svg(W, yb + 30, "".join(o), LOG_LABEL(D), RIDGE_CSS + PULSE, lift=6)
+    return svg(W, yb + 30, "".join(o), LOG_LABEL(D), PULSE, lift=6)
 
 
 def monitor_phone(path):
@@ -76,7 +73,7 @@ def monitor_phone(path):
     o = [hl(0, .5, PW), T(0, 40, "The last 12 months", 21, 600, ls=-.2), T(0, 66, readout(D, True), 11, 500, "m", None, .7)]
     wx, yb, now = land(o, D, 0, 78, PW - 12, 116, depth=36, skew=36, hs=70, smooth=4)
     o += [K(wx(i), yb + 20, m) for j, (i, m) in enumerate(D["months"]) if j % 2 == 0 and wx(i) + 30 < now - 30]
-    return svg(PW, yb + 32, "".join(o), LOG_LABEL(D), RIDGE_CSS + PULSE)
+    return svg(PW, yb + 32, "".join(o), LOG_LABEL(D), PULSE)
 
 
 def write(path, assets):
