@@ -1,0 +1,66 @@
+# Redraws "The last 12 months" in the profile README from the contribution calendar.
+# The pictures are plain files in assets/, so the README shows the new ones as soon as they are saved.
+name: Refresh the last 12 months
+
+on:
+  schedule:
+    # Every 6 hours, at 23 past: scheduled jobs start late at the top of the hour, when GitHub is busiest.
+    # For every 4 hours use "23 */4 * * *", for every 12 use "23 */12 * * *". Times are UTC.
+    - cron: "23 */6 * * *"
+  workflow_dispatch: # also runnable by hand from the Actions tab
+
+permissions:
+  contents: write # to save the redrawn pictures
+
+concurrency:
+  group: refresh-activity
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install the one library the drawing needs
+        run: pip install --disable-pip-version-check "numpy==2.2.6"
+
+      - name: Read the contribution calendar
+        env:
+          # Without a secret this reads what any visitor sees: private work counts only when the profile's
+          # "Private contributions" setting is on. To read it as the owner instead, save a personal access
+          # token with the read:user scope as the repository secret ACTIVITY_TOKEN.
+          GH_TOKEN: ${{ secrets.ACTIVITY_TOKEN || github.token }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          gh api graphql -F login="$OWNER" -f query='
+            query($login: String!) {
+              user(login: $login) {
+                contributionsCollection {
+                  contributionCalendar {
+                    totalContributions
+                    weeks { contributionDays { date contributionCount } }
+                  }
+                }
+              }
+            }' > "$RUNNER_TEMP/calendar.json"
+
+      - name: Redraw the section
+        run: python generator/activity.py "$RUNNER_TEMP/calendar.json" assets
+
+      - name: Save the pictures if they changed
+        run: |
+          if git diff --quiet -- assets; then
+            echo "Nothing changed."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/log-dark.svg assets/log-light.svg assets/log-phone-dark.svg assets/log-phone-light.svg
+          git commit -m "Refresh the last 12 months"
+          git push
