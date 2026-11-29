@@ -25,6 +25,9 @@ RM = "@media (prefers-reduced-motion:reduce){*{animation:none!important}}"
 PULSE = ("@keyframes pu{0%{transform:scale(1);opacity:.85}100%{transform:scale(3.2);opacity:0}}"
          ".pu{transform-box:fill-box;transform-origin:center;animation:pu 2.2s ease-out infinite;opacity:0}")
 MARCH = "@keyframes mr{to{stroke-dashoffset:-12}}.mr{animation:mr 1.6s linear infinite}"
+# scattered dots dim and return, out of step with each other. sh and sh3 start at full strength; sh2 starts part-way through.
+SHIMMER = ("@keyframes sh{0%,100%{opacity:1}50%{opacity:.15}}.sh{animation:sh 5.5s ease-in-out infinite}.sh2{animation-duration:7.5s;animation-delay:-3s}"
+           ".sh3{animation-duration:7.5s;animation-delay:2.4s}")
 CK = '<defs><pattern id="ck" width="4" height="4" patternUnits="userSpaceOnUse"><path class="i" d="M0 0h2v2H0zM2 2h2v2H2z"/></pattern></defs>'
 
 

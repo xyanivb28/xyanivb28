@@ -314,7 +314,7 @@ def terrain(C, wc, hc, depth=44, skew=64, hs=74, sub=2, smooth=6, stop=None):
     carries a dithered tone, heavier on slopes that face the light.
     `stop` is how many weeks each weekday really has (the newest week is usually part-way through): a weekday's line
     ends at its own last day, so the lines of days still to come stop one week short.
-    Returns (ink, y of the front line, columns on the front line, where each weekday's line ends)."""
+    Returns (ink, y of the front line, columns on the front line, where each weekday's line ends, the drawn lines alone, every cell of a slope)."""
     C = np.asarray(C, float)
     R, n = C.shape
     J = (R - 1) * sub + 1
@@ -354,7 +354,7 @@ def terrain(C, wc, hc, depth=44, skew=64, hs=74, sub=2, smooth=6, stop=None):
             prev = y0
         if day:
             ends.append((x, prev))
-    return atkinson(lum) | line, hc - 3, nx, ends
+    return atkinson(lum) | line, hc - 3, nx, ends, line, lum > 0
 
 
 BASE_TONE = 0.19
